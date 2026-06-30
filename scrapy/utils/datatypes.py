@@ -140,6 +140,11 @@ class CaseInsensitiveDict(collections.UserDict[str | bytes, Any]):
     def _normvalue(self, value: Any) -> Any:
         return value
 
+    def __copy__(self) -> Self:
+        return self.__class__(self)
+
+    copy = __copy__
+
 
 class LocalCache(OrderedDict[_KT, _VT]):
     """Dictionary with a finite number of keys.

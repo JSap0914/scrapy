@@ -205,6 +205,22 @@ class TestCaseInsensitiveDictBase(ABC):
         assert h1.get("header1") == h3.get("HEADER1")
 
 
+    def test_copy_independence(self):
+        """Copies must be fully independent: mutations must not bleed back."""
+        # copy.copy() independence
+        h1 = self.dict_class({"Content-Type": "text/html"})
+        h2 = copy.copy(h1)
+        del h2["Content-Type"]
+        # original must still be accessible after deletion from copy
+        assert h1.get("Content-Type") == "text/html"
+
+        # .copy() independence
+        h3 = self.dict_class({"Accept": "application/json"})
+        h4 = h3.copy()
+        h4["X-Extra"] = "new"
+        # adding to the copy must not affect the original's lookup index
+        assert "X-Extra" not in h3
+
 class TestCaseInsensitiveDict(TestCaseInsensitiveDictBase):
     dict_class = CaseInsensitiveDict  # type: ignore[assignment]
 
